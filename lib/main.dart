@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shoplite/features/auth/presentation/login_screen.dart';
 
 import 'core/theme/app_theme.dart';
 
@@ -21,23 +22,7 @@ class ShopLiteApp extends StatelessWidget {
       // Follow the system theme. The saved Dark mode toggle comes later.
       themeMode: ThemeMode.system,
       // Temporary until go_router is set up.
-      home: const _PlaceholderScreen(),
-    );
-  }
-}
-
-class _PlaceholderScreen extends StatelessWidget {
-  const _PlaceholderScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Text(
-          'ShopLite',
-          style: Theme.of(context).textTheme.headlineSmall,
-        ),
-      ),
+      home: const LoginScreen(),
     );
   }
 }

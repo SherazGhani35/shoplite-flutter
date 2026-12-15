@@ -137,15 +137,11 @@ api.http                    sample DummyJSON requests (REST Client)
 - Recent searches show only while the search field is empty; they are saved on the device (max 10).
 
 ## Learning mode
-- This is my first Flutter app and I am preparing for Flutter interviews.
+- This is my first Flutter app and I'm preparing for Flutter interviews. I write 70-80% of the code myself.
+- Don't write feature code unless I explicitly ask. When I ask for help, explain and give hints first.
 - When I write code, review it and explain problems; don't rewrite it unless I ask.
-- When I'm stuck, give a hint first and the full solution only if I ask again.
-- After writing code for me, explain the key decisions in 3-5 short points.
-- I write these myself (you review and give hints): Login screen UI and validation, product card and Home grid,
-  Product model, product repository and dio call, product list AsyncNotifier, go_router setup,
-  token refresh interceptor, cart pricing logic and its tests.
-- You may write these (I review every line): design system, drift setup, skeleton widgets,
-  My orders and Profile screens, CI workflow, README.
+- When I ask, you may write boilerplate only: drift setup, code generation config, CI workflow, README.
+- After any code you write, explain the key decisions in 3-5 short points.
 - Tests use mocktail for mocks and ProviderContainer overrides for Riverpod.
 
 ## Progress

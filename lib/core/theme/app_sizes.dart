@@ -20,4 +20,6 @@ abstract final class AppSizes {
 
   /// Border width of a focused text field.
   static const double focusedBorderWidth = 2;
+
+  static const double logoSize = 40;
 }
