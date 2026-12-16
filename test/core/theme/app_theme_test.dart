@@ -94,7 +94,10 @@ void main() {
           ),
         ),
       );
-      expect(tester.getSize(find.byType(TextField)).height, AppSizes.inputHeight);
+      expect(
+        tester.getSize(find.byType(TextField)).height,
+        AppSizes.inputHeight,
+      );
     });
 
     testWidgets('ChoiceChip is 36 tall without the tap-target padding', (

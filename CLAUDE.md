@@ -23,7 +23,7 @@ This is a portfolio project: clean code and pixel-perfect UI matter more than sp
 - Run: `flutter run`
 - Analyze: `flutter analyze`
 - Test: `flutter test`
-- Code generation: `dart run build_runner build --delete-conflicting-outputs`
+- Code generation: `dart run build_runner build`
 - Add a package: `flutter pub add <name>` (dev only: `flutter pub add dev:<name>`)
 
 ## Folder structure (feature-first)

@@ -1,0 +1,18 @@
+### Login (success)
+POST https://dummyjson.com/auth/login
+Content-Type: application/json
+
+{
+  "username": "emilys",
+  "password": "emilyspass"
+}
+
+
+### Login (error)
+POST https://dummyjson.com/auth/login
+Content-Type: application/json
+
+{
+  "username": "emilys123",
+  "password": "emilyspass432"
+}
