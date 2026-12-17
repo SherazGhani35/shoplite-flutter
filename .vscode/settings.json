@@ -1,0 +1,22 @@
+{
+  // Hidden from the Explorer (the files still exist on disk).
+  "files.exclude": {
+    ".dart_tool": true,
+    ".idea": true,
+    "build": true,
+    "android": true,
+    "ios": true,
+    ".metadata": true,
+    ".flutter-plugins-dependencies": true,
+    "devtools_options.yaml": true,
+    "*.iml": true
+  },
+
+  // Groups related files under one parent, with an arrow to open them.
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.expand": false,
+  "explorer.fileNesting.patterns": {
+    "pubspec.yaml": "pubspec.lock, analysis_options.yaml, .gitignore, *.md, api.http",
+    "*.dart": "${capture}.g.dart, ${capture}.freezed.dart"
+  }
+}
