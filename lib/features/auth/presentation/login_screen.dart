@@ -1,17 +1,21 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shoplite/core/theme/app_radius.dart';
 import 'package:shoplite/core/theme/app_sizes.dart';
 import 'package:shoplite/core/theme/app_spacing.dart';
+import 'package:shoplite/core/errors/failure.dart';
+import 'package:shoplite/core/widgets/loading_button.dart';
+import 'package:shoplite/features/auth/presentation/providers/login_notifier.dart';
 
-class LoginScreen extends StatefulWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
 
@@ -24,9 +28,6 @@ class _LoginScreenState extends State<LoginScreen> {
     _passwordController,
   ]);
 
-  // Null means no error, so the alert is hidden.
-  String? _errorMessage;
-
   @override
   void dispose() {
     _usernameController.dispose();
@@ -38,25 +39,40 @@ class _LoginScreenState extends State<LoginScreen> {
     // Close the keyboard so the result is visible.
     FocusScope.of(context).unfocus();
 
-    // TEMPORARY: fake failure to preview the error state. The real request
-    // (Riverpod + dio) replaces this and shows the API's message instead.
-    setState(() {
-      _errorMessage = "Username or password doesn't match our records.";
-    });
+    ref
+        .read(loginNotifierProvider.notifier)
+        .login(
+          username: _usernameController.text.trim(),
+          password: _passwordController.text,
+        );
   }
 
   // Hides the alert as soon as the user starts correcting a field.
-  void _clearError() {
-    // Guard: without it, every keystroke would rebuild the whole screen.
-    if (_errorMessage == null) return;
-    setState(() => _errorMessage = null);
-  }
+  void _clearError() => ref.read(loginNotifierProvider.notifier).clearError();
 
   @override
   Widget build(BuildContext context) {
     // Read the theme once, like MaterialTheme.typography in Compose.
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
+
+    // watch: rebuild the screen whenever the login state changes.
+    final loginState = ref.watch(loginNotifierProvider);
+
+    // Show the error only when no new request is running.
+    final errorMessage = loginState.hasError && !loginState.isLoading
+        ? failureMessage(loginState.error!)
+        : null;
+
+    // listen: run a one-time action (not a rebuild) when the state changes.
+    ref.listen(loginNotifierProvider, (_, next) {
+      // TEMPORARY: go_router will open Home here instead.
+      if (next case AsyncData(value: final user?)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Welcome, ${user.fullName} ${user.email}')),
+        );
+      }
+    });
 
     return Scaffold(
       body: SafeArea(
@@ -136,11 +152,11 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               // 16 to the button normally; 12 to the alert when it is shown.
               SizedBox(
-                height: _errorMessage == null ? AppSpacing.lg : AppSpacing.md,
+                height: errorMessage == null ? AppSpacing.lg : AppSpacing.md,
               ),
               // If _errorMessage is not null, bind it to `message` (no `!`).
               // The spread `...[]` adds two widgets under one `if`.
-              if (_errorMessage case final message?) ...[
+              if (errorMessage case final message?) ...[
                 _ErrorAlert(message: message),
                 const SizedBox(height: AppSpacing.lg),
               ],
@@ -152,10 +168,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   final canSubmit =
                       _usernameController.text.trim().isNotEmpty &&
                       _passwordController.text.isNotEmpty;
-                  return FilledButton(
-                    // null disables the button; the theme paints it grey.
+                  return LoadingButton(
+                    label: 'Log in',
+                    isLoading: loginState.isLoading,
                     onPressed: canSubmit ? _submit : null,
-                    child: const Text('Log in'),
                   );
                 },
               ),

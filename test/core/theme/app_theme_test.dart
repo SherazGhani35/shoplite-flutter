@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shoplite/core/theme/app_colors.dart';
@@ -128,7 +129,8 @@ void main() {
   });
 
   testWidgets('ShopLiteApp starts with the app theme', (tester) async {
-    await tester.pumpWidget(const ShopLiteApp());
+    // LoginScreen reads providers, so the app needs a ProviderScope like in main.dart.
+    await tester.pumpWidget(const ProviderScope(child: ShopLiteApp()));
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.theme, AppTheme.light);
     expect(app.darkTheme, AppTheme.dark);

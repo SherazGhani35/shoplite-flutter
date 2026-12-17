@@ -25,3 +25,10 @@ final class ServerFailure extends Failure {
 final class UnknownFailure extends Failure {
   const UnknownFailure() : super('Something went wrong. Please try again.');
 }
+
+/// Turns any error into text that is safe to show to the user.
+String failureMessage(Object error) => switch (error) {
+  Failure(:final message) => message,
+  // Not a Failure means a bug: never show the raw exception text.
+  _ => const UnknownFailure().message,
+};

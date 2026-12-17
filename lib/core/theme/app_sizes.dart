@@ -22,4 +22,8 @@ abstract final class AppSizes {
   static const double focusedBorderWidth = 2;
 
   static const double logoSize = 40;
+
+  /// Spinner shown inside a button while its request runs.
+  static const double buttonSpinner = 20;
+  static const double buttonSpinnerStroke = 2;
 }
