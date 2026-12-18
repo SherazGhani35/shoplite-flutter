@@ -5,6 +5,7 @@ import 'package:shoplite/core/errors/failure.dart';
 import 'package:shoplite/features/auth/data/datasources/auth_local_data_source.dart';
 import 'package:shoplite/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:shoplite/features/auth/data/models/login_response_dto.dart';
+import 'package:shoplite/features/auth/data/models/user_dto.dart';
 import 'package:shoplite/features/auth/data/repositories/auth_repository_impl.dart';
 
 // Fake versions of the data sources. `implements` keeps the method
@@ -30,6 +31,29 @@ void main() {
     accessToken: 'access-token',
     refreshToken: 'refresh-token',
   );
+
+  // The user GET /auth/me "returns".
+  const userDto = UserDto(
+    id: 1,
+    username: 'emilys',
+    email: 'emily.johnson@x.dummyjson.com',
+    firstName: 'Emily',
+    lastName: 'Johnson',
+    image: 'https://dummyjson.com/icon/emilys/128',
+  );
+
+  // A dio error with the given HTTP status, like the API sends.
+  DioException badResponse(int statusCode) {
+    final requestOptions = RequestOptions(path: '/auth/me');
+    return DioException(
+      requestOptions: requestOptions,
+      type: DioExceptionType.badResponse,
+      response: Response(
+        requestOptions: requestOptions,
+        statusCode: statusCode,
+      ),
+    );
+  }
 
   //Short helpers , so each test reads like a sentence.\
   void stubLoginSuccess() {
@@ -159,6 +183,100 @@ void main() {
         repository.login(username: 'emilys', password: 'emilyspass'),
         throwsA(isA<UnknownFailure>()),
       );
+    });
+  });
+
+  group('AuthRepositoryImpl.getCurrentUser', () {
+    test('returns null without a request when no token is saved', () async {
+      when(local.getAccessToken).thenAnswer((_) async => null);
+
+      expect(await repository.getCurrentUser(), isNull);
+
+      // No token means no one is logged in, so the API isn't called.
+      verifyNever(remote.getMe);
+    });
+
+    test('returns the User from /auth/me when a token is saved', () async {
+      when(local.getAccessToken).thenAnswer((_) async => 'access-token');
+      when(remote.getMe).thenAnswer((_) async => userDto);
+
+      final user = await repository.getCurrentUser();
+
+      expect(user?.id, 1);
+      expect(user?.username, 'emilys');
+    });
+
+    test('deletes the tokens and returns null on a 401', () async {
+      when(local.getAccessToken).thenAnswer((_) async => 'expired-token');
+      when(remote.getMe).thenThrow(badResponse(401));
+      when(local.clearTokens).thenAnswer((_) async {});
+
+      expect(await repository.getCurrentUser(), isNull);
+
+      // The bad token is gone, so the next app start shows Login.
+      verify(local.clearTokens).called(1);
+    });
+
+    test('returns null on a 401 even when deleting the tokens fails', () async {
+      when(local.getAccessToken).thenAnswer((_) async => 'expired-token');
+      when(remote.getMe).thenThrow(badResponse(401));
+      when(local.clearTokens).thenThrow(Exception('storage error'));
+
+      expect(await repository.getCurrentUser(), isNull);
+    });
+
+    test('throws NetworkFailure and keeps the tokens when offline', () async {
+      when(local.getAccessToken).thenAnswer((_) async => 'access-token');
+      when(remote.getMe).thenThrow(
+        DioException(
+          requestOptions: RequestOptions(path: '/auth/me'),
+          type: DioExceptionType.connectionError,
+        ),
+      );
+
+      await expectLater(
+        repository.getCurrentUser(),
+        throwsA(isA<NetworkFailure>()),
+      );
+
+      // No internet doesn't mean the token is bad: keep it for Retry.
+      verifyNever(local.clearTokens);
+    });
+
+    test('throws ServerFailure and keeps the tokens on a 500', () async {
+      when(local.getAccessToken).thenAnswer((_) async => 'access-token');
+      when(remote.getMe).thenThrow(badResponse(500));
+
+      await expectLater(
+        repository.getCurrentUser(),
+        throwsA(isA<ServerFailure>()),
+      );
+      verifyNever(local.clearTokens);
+    });
+
+    test('throws UnknownFailure when reading the token fails', () async {
+      when(local.getAccessToken).thenThrow(Exception('storage error'));
+
+      await expectLater(
+        repository.getCurrentUser(),
+        throwsA(isA<UnknownFailure>()),
+      );
+    });
+  });
+
+  group('AuthRepositoryImpl.logout', () {
+    test('deletes the saved tokens', () async {
+      when(local.clearTokens).thenAnswer((_) async {});
+
+      await repository.logout();
+
+      verify(local.clearTokens).called(1);
+    });
+
+    test('throws UnknownFailure when deleting the tokens fails', () async {
+      when(local.clearTokens).thenThrow(Exception('storage error'));
+
+      await expectLater(repository.logout(), throwsA(isA<UnknownFailure>()));
     });
   });
 }

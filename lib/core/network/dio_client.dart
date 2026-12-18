@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shoplite/core/network/api_endpoints.dart';
+import 'package:shoplite/core/network/auth_interceptor.dart';
+import 'package:shoplite/features/auth/data/providers/auth_providers.dart';
 
 /// One shared Dio instance for the whole app.
 ///
@@ -15,6 +17,14 @@ final dioProvider = Provider<Dio>((ref) {
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 15),
       contentType: Headers.jsonContentType,
+    ),
+  );
+
+  // Adds the saved token to every request. ref.read runs only when a
+  // request is sent, so the token is always the latest one.
+  dio.interceptors.add(
+    AuthInterceptor(
+      readToken: () => ref.read(authLocalDataSourceProvider).getAccessToken(),
     ),
   );
 

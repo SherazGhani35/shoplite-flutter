@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:shoplite/core/network/api_endpoints.dart';
 import 'package:shoplite/features/auth/data/models/login_response_dto.dart';
+import 'package:shoplite/features/auth/data/models/user_dto.dart';
 
 /// Talks to the DummyJSON auth endpoints.
 ///
@@ -26,5 +27,13 @@ class AuthRemoteDataSource {
     // A 200 response always has a body, so `!` is safe here. If it is
     // missing anyway, the repository's catch-all turns it into UnknownFailure.
     return LoginResponseDto.fromJson(response.data!);
+  }
+
+  /// GET /auth/me. Returns the user that owns [accessToken].
+  Future<UserDto> getMe() async {
+      final response = await _dio.get<Map<String,dynamic>>(ApiEndpoints.me);
+
+     // Same as login: a 200 response always has a body.
+      return UserDto.fromJson(response.data!);
   }
 }
