@@ -39,4 +39,6 @@ class SessionNotifier extends AsyncNotifier<User?> {
 // No autoDispose: the session lives as long as the app does.
 final sessionNotifierProvider = AsyncNotifierProvider<SessionNotifier, User?>(
   SessionNotifier.new,
+
+  retry: (retryCount, error) => null,
 );

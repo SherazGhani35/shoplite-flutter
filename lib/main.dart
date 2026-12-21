@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shoplite/features/auth/presentation/login_screen.dart';
+import 'package:shoplite/core/router/app_router.dart';
 
 import 'core/theme/app_theme.dart';
 
@@ -9,20 +9,20 @@ void main() {
   runApp(const ProviderScope(child: ShopLiteApp()));
 }
 
-class ShopLiteApp extends StatelessWidget {
+class ShopLiteApp extends ConsumerWidget {
   const ShopLiteApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
+
+    return MaterialApp.router(
       title: 'ShopLite',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      // Follow the system theme. The saved Dark mode toggle comes later.
       themeMode: ThemeMode.system,
-      // Temporary until go_router is set up.
-      home: const LoginScreen(),
+      routerConfig: router,
     );
   }
 }

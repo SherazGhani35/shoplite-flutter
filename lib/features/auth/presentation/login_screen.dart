@@ -64,16 +64,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ? failureMessage(loginState.error!)
         : null;
 
-    // listen: run a one-time action (not a rebuild) when the state changes.
-    ref.listen(loginNotifierProvider, (_, next) {
-      // TEMPORARY: go_router will open Home here instead.
-      if (next case AsyncData(value: final user?)) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Welcome, ${user.fullName} ${user.email}')),
-        );
-      }
-    });
-
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
