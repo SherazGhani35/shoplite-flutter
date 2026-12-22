@@ -1,0 +1,47 @@
+# Runs on every pull request into main, and on every push to main.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# If you push again while CI is still running for the same branch,
+# cancel the old run: only the latest commit matters.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      # 1. Download the repo onto the runner.
+      - uses: actions/checkout@v4
+
+      # 2. Install the same Flutter version as on my PC, with caching.
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+
+      # 3. Download the packages from pubspec.lock.
+      - name: Install dependencies
+        run: flutter pub get
+
+      # 4. Fail if any file isn't formatted. --output=none only checks,
+      #    it doesn't rewrite files on the runner.
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed .
+
+      # 5. Fail on any error, warning or info from the linter.
+      - name: Analyze
+        run: flutter analyze --fatal-infos
+
+      # 6. Run all unit and widget tests.
+      - name: Run tests
+        run: flutter test
