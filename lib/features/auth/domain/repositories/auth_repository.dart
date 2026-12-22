@@ -11,8 +11,6 @@ abstract interface class AuthRepository {
   /// Throws a Failure (from core/errors) when login does not work.
   Future<User> login({required String username, required String password});
 
-
-
   /// Returns the logged-in user when the app starts.
   ///
   /// Returns null when no one is logged in (no saved token, or the
