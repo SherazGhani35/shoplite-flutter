@@ -31,9 +31,9 @@ class AuthRemoteDataSource {
 
   /// GET /auth/me. Returns the user that owns [accessToken].
   Future<UserDto> getMe() async {
-      final response = await _dio.get<Map<String,dynamic>>(ApiEndpoints.me);
+    final response = await _dio.get<Map<String, dynamic>>(ApiEndpoints.me);
 
-     // Same as login: a 200 response always has a body.
-      return UserDto.fromJson(response.data!);
+    // Same as login: a 200 response always has a body.
+    return UserDto.fromJson(response.data!);
   }
 }

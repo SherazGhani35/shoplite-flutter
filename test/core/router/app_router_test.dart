@@ -65,8 +65,9 @@ void main() {
     expect(currentPath(), RoutePaths.splash);
   });
 
-  testWidgets('stays on Splash with Retry when the session fails',
-      (tester) async {
+  testWidgets('stays on Splash with Retry when the session fails', (
+    tester,
+  ) async {
     when(repository.getCurrentUser).thenThrow(const NetworkFailure());
 
     await pumpApp(tester);
