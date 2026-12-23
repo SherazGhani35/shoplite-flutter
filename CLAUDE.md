@@ -78,7 +78,9 @@ api.http                    sample DummyJSON requests (REST Client)
 - Don't add a package without explaining why.
 - Don't change android/ or ios/ unless the task needs it, and say why.
 - Add short comments to non-obvious code. I must be able to explain every line in an interview.
-- Don't run git commit or git push. I review and commit myself.
+- Don't run git commit. I review and commit myself.
+- Pushing, PRs and merging go through the pr-manager agent (.claude/agents/pr-manager.md):
+  it pushes and opens the PR, and merges into main only when I say "merge".
 
 ## Pricing rules
 - Discounted price = price × (1 − discountPercentage / 100), rounded to 2 decimals.
