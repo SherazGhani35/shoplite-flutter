@@ -23,6 +23,24 @@ abstract final class AppSizes {
 
   static const double logoSize = 40;
 
+  /// Rating star on product cards.
+  static const double iconSm = 16;
+
+  /// Offline banner icon.
+  static const double iconMd = 18;
+
+  /// User photo on Home.
+  static const double avatar = 44;
+
+  /// Visible size of the Add to cart button on a card.
+  static const double cardButton = 40;
+
+  /// Grey tile behind an illustration.
+  static const double illustrationTile = 192;
+
+  /// Keeps centered messages from getting too wide.
+  static const double messageMaxWidth = 280;
+
   /// Spinner shown inside a button while its request runs.
   static const double buttonSpinner = 20;
   static const double buttonSpinnerStroke = 2;
