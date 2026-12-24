@@ -147,5 +147,5 @@ api.http                    sample DummyJSON requests (REST Client)
 - Tests use mocktail for mocks and ProviderContainer overrides for Riverpod.
 
 ## Progress
-- Done: project setup, folder structure, CLAUDE.md, DESIGN.md, designs, assets
-- Next: design system in core/theme (Claude), then Login screen (me)
+- Done: project setup, designs, assets, design system, CI, Login, session + go_router, bottom navigation shell, product domain + data layers
+- Next: HomeProductsNotifier with pagination, then Home UI
