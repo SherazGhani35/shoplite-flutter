@@ -8,4 +8,13 @@ abstract final class ApiEndpoints {
   //Auth
   static const login = '/auth/login';
   static const me = '/auth/me';
+
+  // Products
+  static const products = '/products';
+  static const productSearch = '/products/search';
+  static const productCategories = '/products/categories';
+
+  // These URLs contain a value, so they are functions, not constants.
+  static String productsByCategory(String slug) => '/products/category/$slug';
+  static String productById(int id) => '/products/$id';
 }
